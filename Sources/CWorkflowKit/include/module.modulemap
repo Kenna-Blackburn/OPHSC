@@ -1,0 +1,11 @@
+//
+//  module.modulemap
+//  OPHSC
+//
+//  Created by Kenna Blackburn on 7/14/26.
+//
+
+module CWorkflowKit {
+    header "WorkflowKit.h"
+    export *
+}
