@@ -10,11 +10,15 @@
 
 @import Foundation;
 
+@class WFWorkflow, WFWorkflowCreationOptions, WFWorkflowRecord, WFWorkflowFile, WFWorkflowReference, WFDatabase;
+
 
 
 @interface WFWorkflowRecord
 
 @property (copy, nonatomic) NSString *name;
+
+- (WFWorkflowFile *)fileRepresentation;
 
 @end
 
@@ -23,15 +27,6 @@
 @interface WFWorkflowCreationOptions
 
 - (id)initWithRecord:(WFWorkflowRecord *)record;
-
-@end
-
-
-
-@interface WFWorkflow
-
-@property (readonly, nonatomic) NSString *workflowID;
-@property (copy, nonatomic) NSString *name;
 
 @end
 
@@ -51,17 +46,51 @@
 - (bool)deleteWorkflowRecordWithIdentifier:(NSString *)identifier
                                       error:(NSError **)error;
 
+- (WFWorkflowReference *)referenceForWorkflowID:(NSString *)id;
+
 @end
 
 
 
-@interface WFWorkflowFile <NSItemProviderWriting>
+@interface WFWorkflow
+
+@property (readonly, nonatomic) NSString *workflowID;
+@property (copy, nonatomic) NSString *name;
+@property (readonly, nonatomic) WFWorkflowRecord *record;
+
++ (WFWorkflow *)workflowWithReference:(WFWorkflowReference *)reference
+                             database:(WFDatabase *)database
+                                error:(NSError **)error;
+
+- (void)save;
+
+@end
+
+
+
+@interface WFWorkflowFile
+
+@property (copy, nonatomic) NSString *name;
 
 - (id)initWithFileData:(NSData *)data
                   name:(NSString *)name
                  error:(NSError **)error;
 
 - (WFWorkflowRecord *)recordRepresentationWithError:(NSError **)error;
+
+- (NSData *)fileDataWithError:(NSError **)error;
+
+@end
+
+
+
+@interface WFDatabaseWorkflowStorage
+
+- (id)initWithDatabase:(WFDatabase *)database;
+
+- (bool)saveRecord:(WFWorkflowRecord *)record
+     withReference:(WFWorkflowReference *)reference
+             error:(NSError **)error;
 
 @end
 
